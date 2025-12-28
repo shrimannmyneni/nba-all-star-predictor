@@ -8,7 +8,7 @@ import traceback
 def main():
     print("hello world")
 
-    """Scraper portion
+    """Scraper portion for advanced player stats
     Using BeautifulSoup to scrape data from Basketball reference
     """
     # scraping data from pro basketball ref
@@ -19,48 +19,79 @@ def main():
         adv_stats_soup = BeautifulSoup(adv_stats_url.text, 'html.parser')
         adv_stats_table = adv_stats_soup.find("div", attrs = {'id':'div_advanced'}).find("table").find("tbody")
         adv_stats_rows = adv_stats_table.find_all("tr")
+        
+        adv_stats_column_names = [
+            'Name/Team', # combine name and team - unique record for players switching teams
+            'Age',
+            'Position',
+            'Games',
+            'Games_Started',
+            'Minutes_Played',
+            'PER',
+            'TS_Pct',
+            'USG_Pct',
+            'WS',
+            'WS_Per_48',
+            'BPM',
+            'VORP']        
 
-        df = pd.DataFrame()
+        df = pd.DataFrame(columns=adv_stats_column_names)
+        print(df.columns)
         
 
         # want to add to the dataframe some data
         for row in adv_stats_rows:
             columns = row.find_all("td")
-
             empty_columns = 0 # drop player from data if too many
             for col in columns:
-                print(col)
                 if not col.text:
                     empty_columns += 1
-
-            
             # print(f"Player Name: {columns[0].text} Empty Columns: {empty_columns}")
             if empty_columns > 1:
                 continue
-
-            name = columns[0].text
-            age = int(columns[1].text)
-            team = columns[2].text
-            position = columns[3].text
-            games = int(columns[4].text)
-            games_started = int(columns[5].text)
-            minutes_played = int(columns[6].text)
-            _per_ = float(columns[7].text) # player efficiency rating
-            ts_pct = float(columns[8].text) # true shooting %
-            usg_pct = float(columns[18].text) # usage %
-            ows = float(columns[19].text) # offensive win shares
-            dws = float(columns[20].text) # defensive win shares
-            ws = float(columns[21].text) # win shares
-            ws_per_48 = float(columns[22].text)
-            obpm = float(columns[23].text) # offensive box plus minus
-            dbpm = float(columns[24].text) # defensive box plus minus
-            bpm =  float(columns[25].text) # box plus minus
-            vorp = float(columns[26].text) # value over replacement player
-
             
+            # get relevant stats
+            stats = [] # stats to add to df for the player
+            stats.append(f"{columns[0].text}_{columns[2].text}") # name/team attributes
+            stats.append(int(columns[1].text)) # age
+            stats.append(columns[3].text) # position
+            for i in range(4, 6 + 1): # games, games_started, minutes_played
+                stats.append(int(columns[i].text))
+            for i in [7, 8, 18, 21, 22, 25, 26]: # _per_, ts_pct, usg_pct, WS, WS/48, BPM, VORP
+                stats.append(float(columns[i].text))
+
+            print(stats)
+            if len(stats) == len(adv_stats_column_names): # append to df
+                df.loc[len(df)] = stats
+        
+        print(df)
 
 
-            print('\n')
+        """
+        Scraper portion for per game player stats
+        
+        """
+
+        per_game_columns = [
+            'Name',  # For merging
+            'PTS',  # Points per game - MOST CRITICAL
+            'TRB',  # Total rebounds per game
+            'AST',  # Assists per game
+            'FG_Pct',  # Field goal %
+            'FG3_Pct', # Three-point %
+            'FT_Pct',  # Free throw %
+            'STL',  # Steals
+            'BLK',  # Blocks
+            'TOV',  # Turnovers
+            'FGA',  # Field goal attempts (volume indicator)
+            'FG3A'  # Three-point attempts (modern game emphasis)
+        ]
+
+
+
+
+
+
             
 
     #   for row in teamRows[:20]:
