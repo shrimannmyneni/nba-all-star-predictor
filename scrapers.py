@@ -33,7 +33,8 @@ def scrape_advanced_player_data(year: int) -> pd.DataFrame:
             'WS',
             'WS_Per_48',
             'BPM',
-            'VORP']        
+            'VORP',
+            'is_all_star']        
 
         df1 = pd.DataFrame(columns=adv_stats_column_names)
 
@@ -58,6 +59,14 @@ def scrape_advanced_player_data(year: int) -> pd.DataFrame:
                 stats.append(int(columns[i].text))
             for i in [7, 8, 18, 21, 22, 25, 26]: # _per_, ts_pct, usg_pct, WS, WS/48, BPM, VORP
                 stats.append(float(columns[i].text))
+
+            is_all_star = False # check if all star, assign boolean value. column can be dropped for current season's df
+            if columns[27].text:
+                awards = columns[27].text.split(',')
+                for a in awards:
+                    if a == 'AS':
+                        is_all_star = True
+            stats.append(is_all_star)
 
             if len(stats) == len(adv_stats_column_names): # append to df
                 df1.loc[len(df1)] = stats

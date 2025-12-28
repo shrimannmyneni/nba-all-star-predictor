@@ -1,0 +1,21 @@
+12/28 - Tested if a single player's data would show up in the historical df across different seasons
+Looked for Harden's data, found his records.
+>
+print("James Harden's records")
+beard_data = historical_player_data[(historical_player_data['Name'] == "James Harden")]
+print(beard_data)
+
+12/28 - Replace with main code to try parsing just one df for localized results
+>
+        df1 = scrape_advanced_player_data(2025)
+        df2 = scrape_per_game_player_data(2025)
+        df_merged = pd.merge(df1, df2, on=['Name', 'Team'])
+        print(df_merged)
+
+12/29 - Check All star column was dropped
+>
+  print(len(curr_season_df.columns), curr_season_df.columns)
+        del curr_season_df['is_all_star'] # want to predict, not important
+        print(len(curr_season_df.columns), curr_season_df.columns)
+
+
