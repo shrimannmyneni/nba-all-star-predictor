@@ -76,7 +76,7 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
     Using BeautifulSoup to scrape data from Basketball reference
     """
     # 2nd table to scrape: Per Game Player Stats
-    pg_url =  requests.get("https://www.basketball-reference.com/leagues/NBA_2026_per_game.html")
+    pg_url =  requests.get(f"https://www.basketball-reference.com/leagues/NBA_{year}_per_game.html")
     pg_stats_soup = BeautifulSoup(pg_url.text, 'html.parser')
     pg_stats_table = pg_stats_soup.find("div", attrs = {'id':'div_per_game_stats'}).find("table").find("tbody")
     pg_stats_rows = pg_stats_table.find_all("tr")
@@ -111,7 +111,12 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
         stats.append(columns[0].text) # name
         stats.append(columns[2].text) # team
         for i in [8, 9, 11, 12, 19, 22, 23, 24, 25, 26, 28]:
-            stats.append(float(columns[i].text))
+            if columns[i].text:
+                stats.append(float(columns[i].text))
+            else:
+                # getting errors with None. Happens due to some players 
+                # not having any attempts of a particular type of shot (usually 3's)
+                stats.append(0.0)
 
         if len(stats) == len(per_game_column_names): # append to df
             df2.loc[len(df2)] = stats
