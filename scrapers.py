@@ -66,7 +66,7 @@ def scrape_advanced_player_data(year: int) -> pd.DataFrame:
                 for a in awards:
                     if a == 'AS':
                         is_all_star = True
-            stats.append(is_all_star)
+            stats.append(1 if is_all_star else 0) # binary value for ML stage
 
             if len(stats) == len(adv_stats_column_names): # append to df
                 df1.loc[len(df1)] = stats
@@ -131,3 +131,7 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
             df2.loc[len(df2)] = stats
     
     return df2
+
+
+
+    
