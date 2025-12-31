@@ -1,4 +1,7 @@
-o.txt
 venv/
 __pycache__/
+
+# temporary files / scraped / produced data
 scraped_data/
+eda/
+o.txt

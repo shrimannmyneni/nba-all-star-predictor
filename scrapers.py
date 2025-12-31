@@ -103,7 +103,8 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
             'Steals/Game',
             'Blocks/Game',  
             'Turnovers/Game', 
-            'PPG'
+            'PPG',
+            'Conference' # what conference each player is in (E/W) - useful later
         ]
     df2 = pd.DataFrame(columns=per_game_column_names)
 
@@ -118,7 +119,8 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
 
         stats = []
         stats.append(columns[0].text) # name
-        stats.append(columns[2].text) # team
+        team = columns[2].text
+        stats.append(team) # team
         for i in [8, 9, 11, 12, 19, 22, 23, 24, 25, 26, 28]:
             if columns[i].text:
                 stats.append(float(columns[i].text))
@@ -126,6 +128,16 @@ def scrape_per_game_player_data(year: int) -> pd.DataFrame:
                 # getting errors with None. Happens due to some players 
                 # not having any attempts of a particular type of shot (usually 3's)
                 stats.append(0.0)
+            
+        wcf_teams = {'DAL', 'DEN', 'GSW', 'HOU', 'LAC', 'LAL', 'MEM', 'MIN', 'NOP', 'OKC', 'PHO', 'POR', 'SAC', 'SAS', 'UTA'}
+        conference = None
+        if team in wcf_teams:
+            conference = 'West'
+        else:
+            conference = 'East'
+        
+        # need to handle players that are labeled as 2TM
+        stats.append(conference)
 
         if len(stats) == len(per_game_column_names): # append to df
             df2.loc[len(df2)] = stats
