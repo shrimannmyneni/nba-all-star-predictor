@@ -47,7 +47,7 @@ def create_data_visualizations():
         'Correlation': correlations[correlations_sorted.index].values.round(decimals=dec_places),
         'Abs_Correlation': correlations_sorted.values.round(decimals=dec_places)
     })
-    correlation_table.to_csv(f"{save_path}/feature_correlations.csv", index=False)
+    correlation_table.to_csv(f"{save_path}/all_star_feature_correlations.csv", index=False)
 
     # Box plots
     sns.boxplot(data=df, x='is_all_star', y='VORP')
