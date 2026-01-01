@@ -4,4 +4,5 @@ __pycache__/
 # temporary files / scraped / produced data
 scraped_data/
 eda/
+models/
 o.txt
